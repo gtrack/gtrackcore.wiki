@@ -14,33 +14,44 @@ Outputs:
 * BED file with complemented regions (track4.bed)
 
 ## Possible solutions:
-# BEDTools-like solution
-`gtrackcore union -i data/track1.bed data/track2.bed | gtrackcore intersect -pipe -i data/track3.bed | gtrackcore -pipe -genome data/genome.len > data/track4.bed`
+# BEDTools-like command line solution
+```
+gtrackcore union -i data/track1.bed data/track2.bed | gtrackcore intersect -pipe -i data/track3.bed | gtrackcore -pipe -genome data/genome.len > data/track4.bed
+```
+* Note that parsing and exporting of text files is slow. In this example, you will have 4 unnecessary parsing / exporting steps, 2 for each pipe. 
 
-# All-in-one solution
-`gtrackcore execute "complement(intersect(union(data/track1.bed, data/track2.bed)), data/track3.bed)" genome=data/genome.len -o data/track4.bed`
+# All-in-one command line solution
+```
+gtrackcore execute "complement(intersect(union(data/track1.bed, data/track2.bed)), data/track3.bed)" genome=data/genome.len -o data/track4.bed
+```
+* Here, temporary parsing / exporting steps are removed
 
-# Import-execute-export variant
-`gtrackcore import data/track1.bed t1
+#  Command line solution with stored state
+```
+gtrackcore import data/track1.bed t1
 gtrackcore import data/track2.bed t2
 gtrackcore import data/track3.bed t3
 gtrackcore import_genome data/genome.len g
 gtrackcore execute "t4=complement(intersect(union(t1, t2)), t3)" genome=g
-gtrackcore export t4 data/track4.bed`
+gtrackcore export t4 data/track4.bed
+```
 * Should we have state when calling from command line? What if you have t1,t2,t3 from some other session?
 
-# One at a time Import-execute-export variant
-`gtrackcore import data/track1.bed t1
+# Command line solution with stored state (one-operation-at-a-time)
+```
+gtrackcore import data/track1.bed t1
 gtrackcore import data/track2.bed t2
 gtrackcore import data/track3.bed t3
 gtrackcore import_genome data/genome.len g
 gtrackcore union t1 t2 -genome=g -o t12
 gtrackcore intersect t12 t3 -genome=g -o t123
 gtrackcore complement t123 genome=g -o t4
-gtrackcore export t4 data/track4.bed`
+gtrackcore export t4 data/track4.bed
+```
 
 # Python API variant 1
-`from gtrackcore.api import importTrack, importGenome, exportTrack
+```
+from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
 importTrack("data/track1.bed", "mytracks:t1") # evt. ["mytracks", "t1"]
 importTrack("data/track2.bed", "mytracks:t2")
@@ -48,10 +59,12 @@ importTrack("data/track3.bed", "mytracks:t3")
 g=importGenome("data/genome.len", "g")
 pipeline=createPipeline("complement(intersect(union("mytracks:t1", "mytracks:t2"), "mytracks:t3"))", genome="g")
 pipeline.compute(out="mytracks:t4")
-exportTrack("mytracks:t4", "data/track4.bed")`
+exportTrack("mytracks:t4", "data/track4.bed")
+```
 
 # Python API variant 2
-`from gtrackcore.api import importTrack, importGenome, exportTrack
+```
+from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
 t1=importTrack("data/track1.bed")
 t2=importTrack("data/track2.bed")
@@ -59,10 +72,12 @@ t3=importTrack("data/track3.bed")
 g=importGenome("data/genome.len")
 pipeline=createPipeline("complement(intersect(union(t1, t2), t3))", genome=g)
 t4 = pipeline.compute()
-exportTrack(t4, "data/track4.bed")`
+exportTrack(t4, "data/track4.bed")
+```
 
 # Python API variant 3
-`from gtrackcore.api import importTrack, importGenome, exportTrack
+```
+from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
 g=importGenome("data/genome.len")
 t1=importTrack("data/track1.bed", genome=g)
@@ -71,11 +86,13 @@ t3=importTrack("data/track3.bed", genome=g)
 intersectUnion=intersect(union(t1, t2), t3)
 fullPipeline = complement(intersectUnion)
 t4 = fullPipeline.compute()
-exportTrack(t4, "data/track4.bed")`
+exportTrack(t4, "data/track4.bed")
+```
 * State is currently for all time. But should we have a workspace concept (like in R), where tracks are present only in each session, and then deleted, but that the workspace can be exported somehow?
 
 # GTrackCore interactive session
-`gtrackcore
+```
+gtrackcore
 >> g=importGenome("data/genome.len")
 >> t1=importTrack("data/track1.bed", genome=g)
 >> t2=importTrack("data/track2.bed", genome=g)
@@ -83,6 +100,7 @@ exportTrack(t4, "data/track4.bed")`
 >> intersectUnion=intersect(union(t1, t2), t3)
 >> fullPipeline = complement(intersectUnion)
 >> t4 = fullPipeline.compute()
->> exportTrack(t4, "data/track4.bed")`
+>> exportTrack(t4, "data/track4.bed")
+```
 * Autocomplete
 
