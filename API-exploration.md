@@ -68,6 +68,19 @@ pipeline.compute(out="mytracks:t4")
 exportTrack("mytracks:t4", "data/track4.bed")
 ```
 
+# Python API variant 1 (genome connected to tracks)
+```
+from gtrackcore.api import importTrack, importGenome, exportTrack
+from gtrackcore.operations import union, intersect, complement
+g=importGenome("data/genome.len", "g")
+importTrack("data/track1.bed", "mytracks:t1", genome="g") # evt. ["mytracks", "t1"]
+importTrack("data/track2.bed", "mytracks:t2", genome="g")
+importTrack("data/track3.bed", "mytracks:t3", genome="g")
+pipeline=createPipeline("complement(intersect(union("mytracks:t1", "mytracks:t2"), "mytracks:t3"))")
+pipeline.compute(out="mytracks:t4")
+exportTrack("mytracks:t4", "data/track4.bed")
+```
+
 # Python API variant 2
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
