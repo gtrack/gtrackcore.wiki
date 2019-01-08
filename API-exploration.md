@@ -131,8 +131,7 @@ exportTrack(t4, "data/track4.bed")
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
-btrack = BTrack("data/mytracks.btrack")
-btrack.setGenome("data/genome.len")
+btrack = BTrack("data/mytracks.btrack", genome="data/genome.len")
 btrack.importTrackFromFile("data/track1.bed", "t1")
 btrack.importTrackFromFile("data/track2.bed", "t2")
 btrack.importTrackFromFile("data/track3.bed", "t3")
