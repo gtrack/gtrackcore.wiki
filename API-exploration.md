@@ -27,6 +27,7 @@ gtrackcore import data/track3.bed t3
 gtrackcore import_genome data/genome.len g
 gtrackcore execute "t4=complement(intersect(union(t1, t2)), t3)" genome=g
 gtrackcore export t4 data/track4.bed`
+* Should we have state when calling from command line? What if you have t1,t2,t3 from some other session?
 
 # One at a time Import-execute-export variant
 `gtrackcore import data/track1.bed t1
@@ -39,24 +40,49 @@ gtrackcore complement t123 genome=g -o t4
 gtrackcore export t4 data/track4.bed`
 
 # Python API variant 1
-from gtrackcore.api import importTrack, importGenome, exportTrack
+`from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
-t1=importTrack("data/track1.bed")
-t2=importTrack("data/track2.bed")
-t3=importTrack("data/track3.bed")
-g=importGenome("data/genome.len")
-pipeline=createPipeline("complement(intersect(union(t1, t2), t3))", genome=g)
-t4 = pipeline.compute()
-exportTrack(t4, "data/track4.bed")
+importTrack("data/track1.bed", "mytracks:t1") # evt. ["mytracks", "t1"]
+importTrack("data/track2.bed", "mytracks:t2")
+importTrack("data/track3.bed", "mytracks:t3")
+g=importGenome("data/genome.len", "g")
+pipeline=createPipeline("complement(intersect(union("mytracks:t1", "mytracks:t2"), "mytracks:t3"))", genome="g")
+pipeline.compute(out="mytracks:t4")
+exportTrack("mytracks:t4", "data/track4.bed")`
 
-# Python API variant 1
-from gtrackcore.api import importTrack, importGenome, exportTrack
+# Python API variant 2
+`from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
-g=importGenome("data/genome.len")
 t1=importTrack("data/track1.bed")
 t2=importTrack("data/track2.bed")
 t3=importTrack("data/track3.bed")
+g=importGenome("data/genome.len")
 pipeline=createPipeline("complement(intersect(union(t1, t2), t3))", genome=g)
 t4 = pipeline.compute()
-exportTrack(t4, "data/track4.bed")
+exportTrack(t4, "data/track4.bed")`
+
+# Python API variant 3
+`from gtrackcore.api import importTrack, importGenome, exportTrack
+from gtrackcore.operations import union, intersect, complement
+g=importGenome("data/genome.len")
+t1=importTrack("data/track1.bed", genome=g)
+t2=importTrack("data/track2.bed", genome=g)
+t3=importTrack("data/track3.bed", genome=g)
+intersectUnion=intersect(union(t1, t2), t3)
+fullPipeline = complement(intersectUnion)
+t4 = fullPipeline.compute()
+exportTrack(t4, "data/track4.bed")`
+* State is currently for all time. But should we have a workspace concept (like in R), where tracks are present only in each session, and then deleted, but that the workspace can be exported somehow?
+
+# GTrackCore interactive session
+`gtrackcore
+>> g=importGenome("data/genome.len")
+>> t1=importTrack("data/track1.bed", genome=g)
+>> t2=importTrack("data/track2.bed", genome=g)
+>> t3=importTrack("data/track3.bed", genome=g)
+>> intersectUnion=intersect(union(t1, t2), t3)
+>> fullPipeline = complement(intersectUnion)
+>> t4 = fullPipeline.compute()
+>> exportTrack(t4, "data/track4.bed")`
+* Autocomplete
 
