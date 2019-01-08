@@ -22,7 +22,13 @@ gtrackcore union -i data/track1.bed data/track2.bed | gtrackcore intersect -pipe
 
 # All-in-one command line solution
 ```
-gtrackcore execute "complement(intersect(union(data/track1.bed, data/track2.bed)), data/track3.bed)" genome=data/genome.len -o data/track4.bed
+gtrackcore execute "complement(intersect(union('data/track1.bed', 'data/track2.bed')), 'data/track3.bed')" genome=data/genome.len -o data/track4.bed
+```
+* Here, temporary parsing / exporting steps are removed
+
+# All-in-one command line solution (variant with variables)
+```
+gtrackcore execute "complement(intersect(union(t1, t2)), t3)" t1=data/track1.bed t2=data/track2.bed t3=data/track3.bed genome=data/genome.len -o data/track4.bed
 ```
 * Here, temporary parsing / exporting steps are removed
 
