@@ -1,5 +1,5 @@
 ### GTrackCore API exploration
-## Example scenario 1
+## Example scenario
 Inputs: 
 * Directory "data" with contents:
   * 1 genome length file (genome.len)
@@ -42,6 +42,23 @@ gtrackcore execute "t4=complement(intersect(union(t1, t2)), t3)" genome=g
 gtrackcore export t4 data/track4.bed
 ```
 * Should we have state when calling from command line? What if you have t1,t2,t3 from some other session?
+
+#  Command line solution with BTrack as stored state
+```
+btrack create data/genome.len data/mytrack.btrack
+btrack import data/track1.bed input:t1 data/mytrack.btrack
+btrack import data/track2.bed input:t2 data/mytrack.btrack
+btrack import data/track3.bed input:t3 data/mytrack.btrack
+gtrackcore execute "output:t4=complement(intersect(union(input:t1, input:t2)), input:t3)" -i data/mytrack.btrack
+btrack export output:t4 data/track4.bed
+```
+* BTrack file is a hierarchical file, structure would in this case be:
+  * input
+    * t1
+    * t2
+    * t3
+  * output
+    * t4
 
 # Command line solution with stored state (one-operation-at-a-time)
 ```
@@ -108,6 +125,23 @@ t4 = fullPipeline.compute()
 exportTrack(t4, "data/track4.bed")
 ```
 * State is currently for all time. But should we have a workspace concept (like in R), where tracks are present only in each session, and then deleted, but that the workspace can be exported somehow?
+* What happens on the file side? What are the directory structure of the files that are created (with numpy arrays)?
+
+# Python API variant 4 (With BTrack)
+```
+from gtrackcore.api import importTrack, importGenome, exportTrack
+from gtrackcore.operations import union, intersect, complement
+btrack = BTrack("data/mytracks.btrack")
+btrack.setGenome("data/genome.len")
+btrack.importTrackFromFile("data/track1.bed", "t1")
+btrack.importTrackFromFile("data/track2.bed", "t2")
+btrack.importTrackFromFile("data/track3.bed", "t3")
+intersectUnion=intersect(union("t1", "t2"), "t3")
+fullPipeline = complement(intersectUnion)
+t4 = fullPipeline.compute()
+btrack.importTrack(t4, "t4")
+btrack.exportTrack("t4", "data/track4.bed")
+```
 
 # GTrackCore interactive session
 ```
