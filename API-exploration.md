@@ -81,7 +81,7 @@ t4 = pipeline.compute()
 exportTrack(t4, "data/track4.bed")
 ```
 
-# Python API variant 3
+# Python API variant 3 (genome connected to tracks)
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
