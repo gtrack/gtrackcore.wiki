@@ -1,4 +1,4 @@
-### GTrackCore API exploration
+# GTrackCore API exploration
 ## Example scenario
 Inputs: 
 * Directory "data" with contents:
@@ -13,26 +13,26 @@ Operations:
 Outputs:
 * BED file with complemented regions (track4.bed)
 
-## Possible solutions:
-# BEDTools-like command line solution
+### Command line solutions
+#### BEDTools-like command line solution
 ```
 gtrackcore union -i data/track1.bed data/track2.bed | gtrackcore intersect -pipe -i data/track3.bed | gtrackcore -pipe -genome data/genome.len > data/track4.bed
 ```
 * Note that parsing and exporting of text files is slow. In this example, you will have 4 unnecessary parsing / exporting steps, 2 for each pipe. 
 
-# All-in-one command line solution
+####  All-in-one command line solution
 ```
 gtrackcore execute "complement(intersect(union('data/track1.bed', 'data/track2.bed')), 'data/track3.bed')" genome=data/genome.len -o data/track4.bed
 ```
 * Here, temporary parsing / exporting steps are removed
 
-# All-in-one command line solution (variant with variables)
+####  ** (*) All-in-one command line solution (variant with variables)**
 ```
 gtrackcore execute "complement(intersect(union(t1, t2)), t3)" t1=data/track1.bed t2=data/track2.bed t3=data/track3.bed genome=data/genome.len -o data/track4.bed
 ```
 * Here, temporary parsing / exporting steps are removed
 
-#  Command line solution with stored state
+####  Command line solution with stored state
 ```
 gtrackcore import data/track1.bed t1
 gtrackcore import data/track2.bed t2
@@ -43,7 +43,7 @@ gtrackcore export t4 data/track4.bed
 ```
 * Should we have state when calling from command line? What if you have t1,t2,t3 from some other session?
 
-#  Command line solution with BTrack as stored state
+####  Command line solution with BTrack as stored state
 ```
 btrack create data/genome.len data/mytrack.btrack
 btrack import data/track1.bed input:t1 data/mytrack.btrack
@@ -60,7 +60,7 @@ btrack export output:t4 data/track4.bed
   * output
     * t4
 
-# Command line solution with stored state (one-operation-at-a-time)
+#### Command line solution with stored state (one-operation-at-a-time)
 ```
 gtrackcore import data/track1.bed t1
 gtrackcore import data/track2.bed t2
@@ -72,7 +72,8 @@ gtrackcore complement t123 genome=g -o t4
 gtrackcore export t4 data/track4.bed
 ```
 
-# Python API variant 1
+### Python API / interactive shell solutions
+#### Python API variant 1
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
@@ -85,7 +86,7 @@ pipeline.compute(out="mytracks:t4")
 exportTrack("mytracks:t4", "data/track4.bed")
 ```
 
-# Python API variant 1 (genome connected to tracks)
+#### Python API variant 1 (genome connected to tracks)
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
@@ -98,7 +99,7 @@ pipeline.compute(out="mytracks:t4")
 exportTrack("mytracks:t4", "data/track4.bed")
 ```
 
-# Python API variant 2
+#### Python API variant 2
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
@@ -111,7 +112,7 @@ t4 = pipeline.compute()
 exportTrack(t4, "data/track4.bed")
 ```
 
-# Python API variant 3 (genome connected to tracks)
+#### Python API variant 3 (genome connected to tracks)
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
@@ -127,7 +128,7 @@ exportTrack(t4, "data/track4.bed")
 * State is currently for all time. But should we have a workspace concept (like in R), where tracks are present only in each session, and then deleted, but that the workspace can be exported somehow?
 * What happens on the file side? What are the directory structure of the files that are created (with numpy arrays)?
 
-# Python API variant 4 (With BTrack)
+#### Python API variant 4 (With BTrack)
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
@@ -142,22 +143,7 @@ btrack.importTrack(t4, "t4")
 btrack.exportTrack("t4", "data/track4.bed")
 ```
 
-# Python API variant 4 (With BTrack)
-```
-from gtrackcore.api import importTrack, importGenome, exportTrack
-from gtrackcore.operations import union, intersect, complement
-btrack = BTrack("data/mytracks.btrack", genome="data/genome.len")
-btrack.importTrackFromFile("data/track1.bed", "t1")
-btrack.importTrackFromFile("data/track2.bed", "t2")
-btrack.importTrackFromFile("data/track3.bed", "t3")
-intersectUnion=intersect(union("t1", "t2"), "t3")
-fullPipeline = complement(intersectUnion)
-t4 = fullPipeline.compute()
-btrack.importTrack(t4, "t4")
-btrack.exportTrack("t4", "data/track4.bed")
-```
-
-# Python API variant 5 (Combining BTrack with variables
+#### ** (*) Python API variant 5 (Combining BTrack with variables)**
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
@@ -172,7 +158,7 @@ btrack.importTrack(t4)
 btrack.exportTrack(t4, "data/track4.bed")
 ```
 
-# GTrackCore interactive session
+### GTrackCore interactive session
 ```
 gtrackcore
 >> g=importGenome("data/genome.len")
