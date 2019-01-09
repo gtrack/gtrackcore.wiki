@@ -26,7 +26,7 @@ gtrackcore execute "complement(intersect(union('data/track1.bed', 'data/track2.b
 ```
 * Here, temporary parsing / exporting steps are removed
 
-####  **All-in-one command line solution (variant with variables)**
+####  \*\* All-in-one command line solution (variant with variables)
 ```
 gtrackcore execute "complement(intersect(union(t1, t2)), t3)" t1=data/track1.bed t2=data/track2.bed t3=data/track3.bed genome=data/genome.len -o data/track4.bed
 ```
@@ -43,7 +43,7 @@ gtrackcore export t4 data/track4.bed
 ```
 * Should we have state when calling from command line? What if you have t1,t2,t3 from some other session?
 
-####  **Command line solution with BTrack as stored state**
+####  \*\* Command line solution with BTrack as stored state
 ```
 btrack create data/genome.len data/mytrack.btrack
 btrack import data/track1.bed input:t1 data/mytrack.btrack
@@ -143,7 +143,7 @@ btrack.importTrack(t4, "t4")
 btrack.exportTrack("t4", "data/track4.bed")
 ```
 
-#### **Python API variant 5 (Combining BTrack with variables)**
+#### \*\* Python API variant 5 (Combining BTrack with variables)
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
