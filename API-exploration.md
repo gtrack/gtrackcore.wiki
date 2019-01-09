@@ -142,6 +142,36 @@ btrack.importTrack(t4, "t4")
 btrack.exportTrack("t4", "data/track4.bed")
 ```
 
+# Python API variant 4 (With BTrack)
+```
+from gtrackcore.api import importTrack, importGenome, exportTrack
+from gtrackcore.operations import union, intersect, complement
+btrack = BTrack("data/mytracks.btrack", genome="data/genome.len")
+btrack.importTrackFromFile("data/track1.bed", "t1")
+btrack.importTrackFromFile("data/track2.bed", "t2")
+btrack.importTrackFromFile("data/track3.bed", "t3")
+intersectUnion=intersect(union("t1", "t2"), "t3")
+fullPipeline = complement(intersectUnion)
+t4 = fullPipeline.compute()
+btrack.importTrack(t4, "t4")
+btrack.exportTrack("t4", "data/track4.bed")
+```
+
+# Python API variant 5 (Combining BTrack with variables
+```
+from gtrackcore.api import importTrack, importGenome, exportTrack
+from gtrackcore.operations import union, intersect, complement
+btrack = BTrack("data/mytracks.btrack", genome="data/genome.len")
+t1 = btrack.importTrackFromFile("data/track1.bed", trackName='blabla:track1')
+t2 = btrack.importTrackFromFile("data/track2.bed") # default trackName "track2.bed"
+t3 = btrack.importTrackFromFile("data/track3.bed")
+intersectUnion=intersect(union(t1, t2), t3)
+fullPipeline = complement(intersectUnion)
+t4 = fullPipeline.compute()
+btrack.importTrack(t4)
+btrack.exportTrack(t4, "data/track4.bed")
+```
+
 # GTrackCore interactive session
 ```
 gtrackcore
