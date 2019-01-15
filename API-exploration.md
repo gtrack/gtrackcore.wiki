@@ -2,7 +2,7 @@
 ## Example scenario
 Inputs: 
 * Directory "data" with contents:
-  * 1 genome length file (genome.len)
+  * 1 genome length file (hg19.len)
   * 3 BED files (track1.bed, track2.bed, track3.bed)
 
 Operations:
@@ -16,19 +16,19 @@ Outputs:
 ### Command line solutions
 #### BEDTools-like command line solution
 ```
-gtrackcore union -i data/track1.bed data/track2.bed | gtrackcore intersect -pipe -i data/track3.bed | gtrackcore -pipe -genome data/genome.len > data/track4.bed
+gtrackcore union -i data/track1.bed data/track2.bed | gtrackcore intersect -pipe -i data/track3.bed | gtrackcore -pipe -genome data/hg19.len > data/track4.bed
 ```
 * Note that parsing and exporting of text files is slow. In this example, you will have 4 unnecessary parsing / exporting steps, 2 for each pipe. 
 
 ####  All-in-one command line solution
 ```
-gtrackcore execute "complement(intersect(union('data/track1.bed', 'data/track2.bed')), 'data/track3.bed')" genome=data/genome.len -o data/track4.bed
+gtrackcore execute "complement(intersect(union('data/track1.bed', 'data/track2.bed')), 'data/track3.bed')" genome=data/hg19.len -o data/track4.bed
 ```
 * Here, temporary parsing / exporting steps are removed
 
 ####  \*\* All-in-one command line solution (variant with variables)
 ```
-gtrackcore execute "complement(intersect(union(t1, t2)), t3)" t1=data/track1.bed t2=data/track2.bed t3=data/track3.bed genome=data/genome.len -o data/track4.bed
+gtrackcore execute "complement(intersect(union(t1, t2)), t3)" t1=data/track1.bed t2=data/track2.bed t3=data/track3.bed genome=data/hg19.len -o data/track4.bed
 ```
 * Here, temporary parsing / exporting steps are removed
 
@@ -37,7 +37,7 @@ gtrackcore execute "complement(intersect(union(t1, t2)), t3)" t1=data/track1.bed
 gtrackcore import data/track1.bed t1
 gtrackcore import data/track2.bed t2
 gtrackcore import data/track3.bed t3
-gtrackcore import_genome data/genome.len g
+gtrackcore import_genome data/hg19.len g
 gtrackcore execute "t4=complement(intersect(union(t1, t2)), t3)" genome=g
 gtrackcore export t4 data/track4.bed
 ```
@@ -45,7 +45,7 @@ gtrackcore export t4 data/track4.bed
 
 ####  \*\* Command line solution with BTrack as stored state
 ```
-btrack create data/genome.len data/mytrack.btrack
+btrack create data/hg19.len data/mytrack.btrack
 btrack import data/track1.bed input:t1 data/mytrack.btrack
 btrack import data/track2.bed input:t2 data/mytrack.btrack
 btrack import data/track3.bed input:t3 data/mytrack.btrack
@@ -65,7 +65,7 @@ btrack export output:t4 data/track4.bed
 gtrackcore import data/track1.bed t1
 gtrackcore import data/track2.bed t2
 gtrackcore import data/track3.bed t3
-gtrackcore import_genome data/genome.len g
+gtrackcore import_genome data/hg19.len g
 gtrackcore union t1 t2 -genome=g -o t12
 gtrackcore intersect t12 t3 -genome=g -o t123
 gtrackcore complement t123 genome=g -o t4
@@ -80,7 +80,7 @@ from gtrackcore.operations import union, intersect, complement
 importTrack("data/track1.bed", "mytracks:t1") # evt. ["mytracks", "t1"]
 importTrack("data/track2.bed", "mytracks:t2")
 importTrack("data/track3.bed", "mytracks:t3")
-g=importGenome("data/genome.len", "g")
+g=importGenome("data/hg19.len", "g")
 pipeline=createPipeline("complement(intersect(union("mytracks:t1", "mytracks:t2"), "mytracks:t3"))", genome="g")
 pipeline.compute(out="mytracks:t4")
 exportTrack("mytracks:t4", "data/track4.bed")
@@ -90,7 +90,7 @@ exportTrack("mytracks:t4", "data/track4.bed")
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
-g=importGenome("data/genome.len", "g")
+g=importGenome("data/hg19.len", "g")
 importTrack("data/track1.bed", "mytracks:t1", genome="g") # evt. ["mytracks", "t1"]
 importTrack("data/track2.bed", "mytracks:t2", genome="g")
 importTrack("data/track3.bed", "mytracks:t3", genome="g")
@@ -106,7 +106,7 @@ from gtrackcore.operations import union, intersect, complement
 t1=importTrack("data/track1.bed")
 t2=importTrack("data/track2.bed")
 t3=importTrack("data/track3.bed")
-g=importGenome("data/genome.len")
+g=importGenome("data/hg19.len")
 pipeline=createPipeline("complement(intersect(union(t1, t2), t3))", genome=g)
 t4 = pipeline.compute()
 exportTrack(t4, "data/track4.bed")
@@ -116,7 +116,7 @@ exportTrack(t4, "data/track4.bed")
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
-g=importGenome("data/genome.len")
+g=importGenome("data/hg19.len")
 t1=importTrack("data/track1.bed", genome=g)
 t2=importTrack("data/track2.bed", genome=g)
 t3=importTrack("data/track3.bed", genome=g)
@@ -132,7 +132,7 @@ exportTrack(t4, "data/track4.bed")
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
-btrack = BTrack("data/mytracks.btrack", genome="data/genome.len")
+btrack = BTrack("data/mytracks.btrack", genome="data/hg19.len")
 btrack.importTrackFromFile("data/track1.bed", "t1")
 btrack.importTrackFromFile("data/track2.bed", "t2")
 btrack.importTrackFromFile("data/track3.bed", "t3")
@@ -147,7 +147,7 @@ btrack.exportTrack("t4", "data/track4.bed")
 ```
 from gtrackcore.api import importTrack, importGenome, exportTrack
 from gtrackcore.operations import union, intersect, complement
-btrack = BTrack("data/mytracks.btrack", genome="data/genome.len")
+btrack = BTrack("data/mytracks.btrack", genome="data/hg19.len")
 t1 = btrack.importTrackFromFile("data/track1.bed", trackName='blabla:track1')
 t2 = btrack.importTrackFromFile("data/track2.bed") # default trackName "track2.bed"
 t3 = btrack.importTrackFromFile("data/track3.bed")
@@ -161,7 +161,7 @@ btrack.exportTrack(t4, "data/track4.bed")
 ### GTrackCore interactive session
 ```
 gtrackcore
->> g=importGenome("data/genome.len")
+>> g=importGenome("data/hg19.len")
 >> t1=importTrack("data/track1.bed", genome=g)
 >> t2=importTrack("data/track2.bed", genome=g)
 >> t3=importTrack("data/track3.bed", genome=g)
