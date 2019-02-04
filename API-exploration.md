@@ -24,7 +24,8 @@ python GTools.py create data/hg19.len data/mytrack.btrack
 python GTools.py import data/track1.bed input:t1 data/mytrack.btrack
 python GTools.py import data/track2.bed input:t2 data/mytrack.btrack
 python GTools.py import data/track3.bed input:t3 data/mytrack.btrack
-python GTools.py execute "output:t4=Complement(Intersect(Union(input:t1, input:t2)), input:t3)" -b data/mytrack.btrack
+python GTools.py execute "output:t4=Complement(Intersect(Union(input:t1, input:t2)), input:t3)" 
+-b data/mytrack.btrack
 python GTools.py export data/track4.bed output:t4 data/mytrack.btrack
 ```
 
