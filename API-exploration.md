@@ -3,11 +3,13 @@
 ## Current implementation - examples of usage
 One-line command without explicit BTrack - result will be saved to a file or printed (if not a track)
 ```
-python ./GTools.py execute "Complement(Intersect(Union(t1, t2)), t3)" t1=data/track1.bed t2=data/track2.bed t3=data/track3.bed -g genome=data/hg19.len -o data/track4.bed
+python ./GTools.py execute "Complement(Intersect(Union(t1, t2)), t3)" t1=data/track1.bed
+ t2=data/track2.bed t3=data/track3.bed -g genome=data/hg19.len -o data/track4.bed
 ```
 One-line command with BTrack and passing keyword argument to the operation - result track will be saved as processed track in BTrack folder with name output:t1 or printed (if not a track)
 ```
-python GTools.py execute "output:t1=Complement(input:t1, treatMissingAsNegative=True)" -b data/btrack 
+python GTools.py execute "output:t1=Complement(input:t1, treatMissingAsNegative=True)"
+ -b data/btrack 
 ```
 
 One-line command with BTrack, result is saved in Btrack folder under a generated name and exported to a file with no overlaps
@@ -16,6 +18,15 @@ python GTools.py execute "Complement(Union(input:t1, input:t2))" -b data/btrack
 -o data/output.gtrack --noOverlaps
 ```
 
+Command line usage with creating BTrack, importing tracks, run operations and exporting
+```
+python GTools.py create data/hg19.len data/mytrack.btrack
+python GTools.py import data/track1.bed input:t1 data/mytrack.btrack
+python GTools.py import data/track2.bed input:t2 data/mytrack.btrack
+python GTools.py import data/track3.bed input:t3 data/mytrack.btrack
+python GTools.py execute "output:t4=Complement(Intersect(Union(input:t1, input:t2)), input:t3)" -b data/mytrack.btrack
+python GTools.py export data/track4.bed output:t4 data/mytrack.btrack
+```
 
 ## Example scenario
 Inputs: 
