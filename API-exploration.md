@@ -3,7 +3,7 @@
 ## Current implementation - examples of usage
 One-line command without explicit BTrack - result will be saved to a file or printed (if not a track)
 ```
-python ./GTools.py execute "Complement(Intersect(Union(t1, t2)), t3)" t1=data/track1.bed
+python GTools.py execute "Complement(Intersect(Union(t1, t2)), t3)" t1=data/track1.bed
  t2=data/track2.bed t3=data/track3.bed -g genome=data/hg19.len -o data/track4.bed
 ```
 One-line command with BTrack and passing keyword argument to the operation - result track will be saved as processed track in BTrack folder with name output:t1 or printed (if not a track)
