@@ -17,7 +17,7 @@ python GTools.py execute "Complement(Union(input:t1, input:t2))" -b data/btrack 
 
 Command line usage with creating BTrack, importing tracks, run operations and exporting
 ```
-python GTools.py create data/hg19.len data/mytrack.btrack
+python GTools.py create data/mytrack.btrack data/hg19.len 
 python GTools.py import data/track1.bed input:t1 data/mytrack.btrack
 python GTools.py import data/track2.bed input:t2 data/mytrack.btrack
 python GTools.py import data/track3.bed input:t3 data/mytrack.btrack
