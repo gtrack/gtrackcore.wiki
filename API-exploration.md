@@ -25,6 +25,24 @@ python GTools.py execute "output:t4=Complement(Intersect(Union(input:t1, input:t
 python GTools.py export -o data/track4.bed -n output:t4 -b data/mytrack.btrack
 ```
 
+Python API usage
+```
+from gtrackcore.api.BTrack import BTrack
+from gtrackcore.track_operations.operations.Union import Union
+from gtrackcore.track_operations.operations.Intersect import Intersect
+from gtrackcore.track_operations.operations.Complement import Complement
+
+btrack = BTrack("data/mytracks.btrack", "data/hg19.len")
+t1 = btrack.importTrackFromFile("data/track1.bed", trackName='blabla:track1')
+t2 = btrack.importTrackFromFile("data/track2.bed") # default trackName "track2.bed"
+t3 = btrack.importTrackFromFile("data/track3.bed")
+intersectUnion = Intersect(Union(t1, t2), t3)
+fullPipeline = Complement(intersectUnion)
+t4 = fullPipeline.compute()
+btrack.importTrack(t4, 'something:t4')
+btrack.exportTrackToFile(t4, "data/track4.bed")
+```
+
 ## Example scenario
 Inputs: 
 * Directory "data" with contents:
