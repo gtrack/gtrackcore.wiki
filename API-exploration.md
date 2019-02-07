@@ -38,7 +38,7 @@ t2 = btrack.importTrackFromFile("data/track2.bed") # default trackName "track2.b
 t3 = btrack.importTrackFromFile("data/track3.bed")
 intersectUnion = Intersect(Union(t1, t2), t3)
 fullPipeline = Complement(intersectUnion)
-t4 = fullPipeline.compute()
+t4 = fullPipeline.calculate()
 btrack.importTrack(t4, 'something:t4')
 btrack.exportTrackToFile(t4, "data/track4.bed")
 ```
