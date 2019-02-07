@@ -25,6 +25,11 @@ python GTools.py execute "output:t4=Complement(Intersect(Union(input:t1, input:t
 python GTools.py export -o data/track4.bed -n output:t4 -b data/mytrack.btrack
 ```
 
+List tracks in a BTrack
+```
+python GTools.py list -b data/mytrack.btrack
+````
+
 Python API usage
 ```
 from gtrackcore.api.BTrack import BTrack
@@ -42,6 +47,8 @@ t4 = fullPipeline.calculate()
 btrack.importTrack(t4, 'something:t4')
 btrack.exportTrackToFile("data/track4.bed", t4)
 ```
+
+
 
 ## Example scenario
 Inputs: 
