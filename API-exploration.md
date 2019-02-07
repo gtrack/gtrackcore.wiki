@@ -40,7 +40,7 @@ intersectUnion = Intersect(Union(t1, t2), t3)
 fullPipeline = Complement(intersectUnion)
 t4 = fullPipeline.calculate()
 btrack.importTrack(t4, 'something:t4')
-btrack.exportTrackToFile(t4, "data/track4.bed")
+btrack.exportTrackToFile("data/track4.bed", t4)
 ```
 
 ## Example scenario
